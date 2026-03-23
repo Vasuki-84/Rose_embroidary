@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login / Register — HSW 5G Embroidery Machines</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .auth-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: flex-start;
+    }
+    .auth-card {
+      background: var(--white);
+      border-radius: 28px;
+      padding: 2.5rem;
+      box-shadow: var(--shadow-card);
+      border: 1.5px solid rgba(176,80,112,0.08);
+    }
+    .auth-card h2 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      color: var(--charcoal);
+    }
+    .auth-card .sub { font-size:0.85rem;color:var(--mid-gray);margin-bottom:2rem; }
+    .divider-line {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.5rem 0;
+      color: var(--mid-gray);
+      font-size: 0.8rem;
+    }
+    .divider-line::before, .divider-line::after {
+      content:'';flex:1;height:1px;background:rgba(176,80,112,0.15);
+    }
+    .password-wrap { position: relative; }
+    .toggle-pw {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: var(--mid-gray);
+      background: none;
+      border: none;
+      font-size: 0.9rem;
+    }
+    .remember-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 1rem 0;
+      font-size: 0.84rem;
+    }
+    .remember-row label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 400;
+      color: var(--dark-gray);
+      cursor: pointer;
+    }
+    .remember-row input[type=checkbox] {
+      width: auto;
+      accent-color: var(--magenta);
+    }
+    .forgot { color: var(--deep-rose); font-weight: 500; }
+    @media (max-width:768px) { .auth-layout { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+
+  <div class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a><span>›</span> My Account</div>
+      <h1>My Account</h1>
+    </div>
+  </div>
+
+  <section>
+    <div class="container">
+      <div class="auth-layout">
+
+        <!-- LOGIN -->
+        <div class="auth-card" data-reveal>
+          <h2>Login</h2>
+          <p class="sub">Welcome back! Sign in to your HSW account.</p>
+
+          <div class="form-group">
+            <label>Username or Email Address *</label>
+            <input type="text" placeholder="Enter your username or email">
+          </div>
+          <div class="form-group">
+            <label>Password *</label>
+            <div class="password-wrap">
+              <input type="password" id="loginPw" placeholder="Enter your password">
+              <button class="toggle-pw" onclick="togglePw('loginPw')">👁</button>
+            </div>
+          </div>
+          <div class="remember-row">
+            <label><input type="checkbox"> Remember me</label>
+            <a href="#" class="forgot">Lost your password?</a>
+          </div>
+          <button class="btn-primary" style="width:100%;padding:0.9rem;" onclick="alert('Login functionality coming soon!')">
+            Log In
+          </button>
+
+          <div class="divider-line">or</div>
+          <p style="text-align:center;font-size:0.85rem;color:var(--mid-gray);">Don't have an account? <a href="#register" style="color:var(--magenta);font-weight:600;">Register →</a></p>
+        </div>
+
+        <!-- REGISTER -->
+        <div class="auth-card" data-reveal id="register">
+          <h2>Register</h2>
+          <p class="sub">Create your HSW account to manage orders and track your machine.</p>
+
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" placeholder="your@email.com">
+          </div>
+          <div class="form-group">
+            <label>Password *</label>
+            <div class="password-wrap">
+              <input type="password" id="regPw" placeholder="Create a strong password">
+              <button class="toggle-pw" onclick="togglePw('regPw')">👁</button>
+            </div>
+          </div>
+
+          <p style="font-size:0.8rem;color:var(--mid-gray);margin:0.75rem 0 1.25rem;">
+            Your personal data will be used to support your experience throughout this website, to manage access to your account, and for other purposes described in our <a href="#" style="color:var(--deep-rose);">privacy policy</a>.
+          </p>
+
+          <button class="btn-primary" style="width:100%;padding:0.9rem;" onclick="alert('Registration coming soon!')">
+            Register
+          </button>
+
+          <div class="divider-line">or</div>
+          <p style="text-align:center;font-size:0.85rem;color:var(--mid-gray);">Already registered? <a href="#" style="color:var(--magenta);font-weight:600;">Login →</a></p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <script src="js/components.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    function togglePw(id) {
+      const input = document.getElementById(id);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+  </script>
+</body>
+</html>

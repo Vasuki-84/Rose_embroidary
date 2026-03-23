@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog — HSW 5G Embroidery Machines</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .blog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+    .blog-card {
+      background: var(--white);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      border: 1.5px solid rgba(176,80,112,0.08);
+      transition: all 0.35s var(--ease);
+      display: flex;
+      flex-direction: column;
+    }
+    .blog-card:hover { transform: translateY(-7px); box-shadow: var(--shadow-hover); }
+    .blog-card-img {
+      height: 220px;
+      background: var(--grad-hero);
+      overflow: hidden;
+      position: relative;
+    }
+    .blog-card-img img { width:100%;height:100%;object-fit:cover;transition:transform 0.4s; }
+    .blog-card:hover .blog-card-img img { transform: scale(1.05); }
+    .blog-card-img .img-placeholder { height:100%; }
+    .blog-card-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; }
+    .blog-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .blog-cat {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--deep-rose);
+      background: var(--lavender);
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .blog-date { font-size: 0.75rem; color: var(--mid-gray); }
+    .blog-dot { color: var(--mid-gray); font-size: 0.5rem; }
+    .blog-card-body h3 {
+      font-size: 1.1rem;
+      color: var(--charcoal);
+      line-height: 1.4;
+      margin-bottom: 0.75rem;
+      transition: color 0.2s;
+    }
+    .blog-card:hover h3 { color: var(--magenta); }
+    .blog-card-body p {
+      font-size: 0.85rem;
+      color: #5A4E55;
+      flex: 1;
+      display: -webkit-box;
+      line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .blog-read-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 1.25rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--magenta);
+      transition: gap 0.2s;
+    }
+    .blog-card:hover .blog-read-more { gap: 0.65rem; }
+    /* Featured post */
+    .blog-featured {
+      background: var(--white);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow-hover);
+      border: 1.5px solid rgba(176,80,112,0.1);
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      margin-bottom: 4rem;
+    }
+    .blog-featured .blog-card-img { height: 100%; min-height: 340px; }
+    .blog-featured .blog-card-body { padding: 3rem; }
+    .blog-featured h2 { font-size: clamp(1.4rem,2.5vw,2rem); }
+    .blog-featured p { font-size: 0.95rem; line-clamp: 5; }
+    /* Sidebar */
+    .blog-layout { display: grid; grid-template-columns: 1fr 300px; gap: 3rem; align-items: flex-start; }
+    .sidebar-widget { background: var(--white); border-radius: 18px; padding: 1.5rem; box-shadow: var(--shadow-card); border: 1.5px solid rgba(176,80,112,0.08); margin-bottom: 1.5rem; }
+    .sidebar-widget h4 { font-size: 0.78rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--deep-rose); margin-bottom: 1.25rem; }
+    .category-list li { padding: 0.5rem 0; border-bottom: 1px solid rgba(176,80,112,0.07); }
+    .category-list li:last-child { border-bottom: none; }
+    .category-list a { font-size: 0.88rem; color: var(--dark-gray); display: flex; justify-content: space-between; transition: color 0.2s; }
+    .category-list a:hover { color: var(--magenta); }
+    .category-list span { background: var(--lavender); color: var(--violet); font-size: 0.7rem; font-weight: 600; padding: 2px 7px; border-radius: 10px; }
+    .recent-post { display: flex; gap: 0.75rem; padding: 0.65rem 0; border-bottom: 1px solid rgba(176,80,112,0.07); }
+    .recent-post:last-child { border-bottom: none; }
+    .recent-thumb { width:54px;height:54px;min-width:54px;border-radius:10px;background:var(--grad-soft);display:flex;align-items:center;justify-content:center;font-size:1.2rem; }
+    .recent-post h5 { font-size:0.82rem;font-weight:600;color:var(--charcoal);line-height:1.3;margin-bottom:0.2rem; }
+    .recent-post span { font-size:0.72rem;color:var(--mid-gray); }
+    @media (max-width: 1024px) { .blog-grid { grid-template-columns: repeat(2, 1fr); } .blog-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .blog-grid { grid-template-columns: 1fr; } .blog-featured { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <div class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a><span>›</span> Blog</div>
+      <h1>Blog</h1>
+      <p>Insights, stories and knowledge from the world of embroidery.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="container">
+
+      <!-- Featured Post -->
+      <div class="blog-featured" data-reveal>
+        <div class="blog-card-img">
+          <div class="img-placeholder" style="height:100%;min-height:340px;">
+            <div style="text-align:center;">🏆<br><small style="color:var(--deep-rose);">Viksit Bharat Summit 2025</small></div>
+          </div>
+        </div>
+        <div class="blog-card-body">
+          <div class="blog-meta">
+            <span class="blog-cat">Featured</span>
+            <span class="blog-dot">●</span>
+            <span class="blog-date">02 Feb, 2025</span>
+          </div>
+          <h2 style="margin-bottom:1rem;">HSW Embroidery Machines Honored as the Emerging Brand of India</h2>
+          <p>At the Viksit Bharat Leadership Summit 2025, HSW's CEO Tapan Kapadia shared a bold vision of empowering India's embroidery entrepreneurs — from housewives to boutique owners to factory owners. HSW was recognized as one of India's Emerging Brands of the year.</p>
+          <a href="#" class="blog-read-more">Read Full Article →</a>
+        </div>
+      </div>
+
+      <!-- Blog Layout with Sidebar -->
+      <div class="blog-layout">
+
+        <!-- Main posts -->
+        <div>
+          <div class="blog-grid">
+
+            <div class="blog-card" data-reveal>
+              <div class="blog-card-img">
+                <div class="img-placeholder" style="height:220px;"><div>🏆 Award</div></div>
+              </div>
+              <div class="blog-card-body">
+                <div class="blog-meta"><span class="blog-cat">Embroidery Industry Experience</span><span class="blog-dot">●</span><span class="blog-date">02 Feb, 2025</span></div>
+                <h3>Empowering the Embroidery Industry Since 2007</h3>
+                <p>HSW's journey from humble beginnings to becoming one of India's most recognized computerized embroidery machine brands, led by Mr. Tapan Kapadia's vision.</p>
+                <a href="#" class="blog-read-more">Read More →</a>
+              </div>
+            </div>
+
+            <div class="blog-card" data-reveal>
+              <div class="blog-card-img">
+                <div class="img-placeholder" style="height:220px;"><div>🤖 Tech</div></div>
+              </div>
+              <div class="blog-card-body">
+                <div class="blog-meta"><span class="blog-cat">Computerized Embroidery Machines</span><span class="blog-dot">●</span><span class="blog-date">02 Feb, 2025</span></div>
+                <h3>HSW: A Trusted Name in Computerized Embroidery Solutions</h3>
+                <p>From 5G technology to Wi-Fi connectivity and photo-to-embroidery conversion, discover what makes HSW machines the top choice for Indian embroiderers.</p>
+                <a href="#" class="blog-read-more">Read More →</a>
+              </div>
+            </div>
+
+            <div class="blog-card" data-reveal>
+              <div class="blog-card-img">
+                <div class="img-placeholder" style="height:220px;"><div>🌐 Global</div></div>
+              </div>
+              <div class="blog-card-body">
+                <div class="blog-meta"><span class="blog-cat">Global Export-Import Expertise</span><span class="blog-dot">●</span><span class="blog-date">02 Feb, 2025</span></div>
+                <h3>Connecting Global Markets Through Quality & Innovation</h3>
+                <p>High Seas Worldwide Pvt. Ltd. bridges Indian embroidery excellence with international buyers across UAE, Europe and beyond.</p>
+                <a href="#" class="blog-read-more">Read More →</a>
+              </div>
+            </div>
+
+            <div class="blog-card" data-reveal>
+              <div class="blog-card-img">
+                <div class="img-placeholder" style="height:220px;background:linear-gradient(135deg,#6B1F4A,#3A1040);"><div style="color:rgba(255,255,255,0.7);">👩‍💼 Women</div></div>
+              </div>
+              <div class="blog-card-body">
+                <div class="blog-meta"><span class="blog-cat">Women Entrepreneurs</span><span class="blog-dot">●</span><span class="blog-date">Dec, 2024</span></div>
+                <h3>Balancing Work and Life: A Housewife's Secret to Successful Embropreneurship</h3>
+                <p>Real stories of how Indian women are building profitable embroidery businesses from home using the HSW 5G machine.</p>
+                <a href="#" class="blog-read-more">Read More →</a>
+              </div>
+            </div>
+
+            <div class="blog-card" data-reveal>
+              <div class="blog-card-img">
+                <div class="img-placeholder" style="height:220px;background:linear-gradient(135deg,#1A3A1A,#2A4A2A);"><div style="color:rgba(255,255,255,0.7);">⬆️ Upgrade</div></div>
+              </div>
+              <div class="blog-card-body">
+                <div class="blog-meta"><span class="blog-cat">Machine Guide</span><span class="blog-dot">●</span><span class="blog-date">Nov, 2024</span></div>
+                <h3>From Traditional to Modern: Upgrade Your Tailoring with the HSW Embroidery Machine</h3>
+                <p>How switching from manual to computerized embroidery can triple your output and open new revenue streams for your fashion business.</p>
+                <a href="#" class="blog-read-more">Read More →</a>
+              </div>
+            </div>
+
+            <div class="blog-card" data-reveal>
+              <div class="blog-card-img">
+                <div class="img-placeholder" style="height:220px;background:linear-gradient(135deg,#3A2010,#5A3020);"><div style="color:rgba(255,255,255,0.7);">⭐ YourStory</div></div>
+              </div>
+              <div class="blog-card-body">
+                <div class="blog-meta"><span class="blog-cat">Recognition</span><span class="blog-dot">●</span><span class="blog-date">2024</span></div>
+                <h3>Meet the 10 Companies That Have Made an Impact in 2024</h3>
+                <p>HSW Embroidery Machines was featured in YourStory's prestigious annual list of India's most impactful businesses of 2024.</p>
+                <a href="#" class="blog-read-more">Read More →</a>
+              </div>
+            </div>
+
+            <div class="blog-card" data-reveal>
+              <div class="blog-card-img">
+                <div class="img-placeholder" style="height:220px;background:linear-gradient(135deg,#3A1020,#201030);"><div style="color:rgba(255,255,255,0.7);">⚠️ Alert</div></div>
+              </div>
+              <div class="blog-card-body">
+                <div class="blog-meta"><span class="blog-cat">Consumer Alert</span><span class="blog-dot">●</span><span class="blog-date">Jan, 2025</span></div>
+                <h3>Real vs Fake: How to Spot a Genuine HSW Machine</h3>
+                <p>HSW alerts customers to a surge in counterfeit embroidery machines. Learn the key differences and how to buy safely from authorized dealers only.</p>
+                <a href="#" class="blog-read-more">Read More →</a>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Load More -->
+          <div style="text-align:center;margin-top:3rem;">
+            <button class="btn-outline" onclick="this.textContent='No more posts to load.'">Load More Posts</button>
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+          <!-- Search -->
+          <div class="sidebar-widget">
+            <h4>Search</h4>
+            <div style="display:flex;gap:0.5rem;">
+              <input type="text" placeholder="Search articles…" style="flex:1;font-size:0.85rem;">
+              <button class="btn-primary" style="padding:0.65rem 1rem;white-space:nowrap;">🔍</button>
+            </div>
+          </div>
+
+          <!-- Categories -->
+          <div class="sidebar-widget">
+            <h4>Categories</h4>
+            <ul class="category-list">
+              <li><a href="#">Embroidery Industry Experience <span>3</span></a></li>
+              <li><a href="#">Computerized Embroidery Machines <span>5</span></a></li>
+              <li><a href="#">Global Export-Import <span>2</span></a></li>
+              <li><a href="#">Women Entrepreneurs <span>4</span></a></li>
+              <li><a href="#">Machine Guides <span>6</span></a></li>
+              <li><a href="#">Consumer Alerts <span>1</span></a></li>
+              <li><a href="#">Recognition & Awards <span>3</span></a></li>
+            </ul>
+          </div>
+
+          <!-- Recent Posts -->
+          <div class="sidebar-widget">
+            <h4>Recent Posts</h4>
+            <div class="recent-post"><div class="recent-thumb">🏆</div><div><h5>HSW Honored as Emerging Brand of India</h5><span>02 Feb, 2025</span></div></div>
+            <div class="recent-post"><div class="recent-thumb">👩‍💼</div><div><h5>Housewife's Secret to Embropreneurship</h5><span>Dec, 2024</span></div></div>
+            <div class="recent-post"><div class="recent-thumb">⚠️</div><div><h5>Real vs Fake HSW Machines</h5><span>Jan, 2025</span></div></div>
+            <div class="recent-post"><div class="recent-thumb">⭐</div><div><h5>Top 10 Impactful Companies 2024</h5><span>2024</span></div></div>
+          </div>
+
+          <!-- Newsletter -->
+          <div class="sidebar-widget" style="background:var(--grad-soft);">
+            <h4>Newsletter</h4>
+            <p style="font-size:0.82rem;margin-bottom:1rem;">Get the latest embroidery tips and HSW news in your inbox.</p>
+            <input type="email" placeholder="your@email.com" style="margin-bottom:0.75rem;">
+            <button class="btn-primary" style="width:100%;" onclick="alert('Subscribed!')">Subscribe</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <script src="js/components.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

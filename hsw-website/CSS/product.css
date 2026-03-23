@@ -1,0 +1,54 @@
+/* ============ PRODUCT DETAIL PAGE ============ */
+
+.product-detail-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: flex-start;
+}
+
+.product-images-col { position: sticky; top: 120px; }
+
+.main-image-wrap {
+  border: 1.5px solid rgba(176,80,112,0.12);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.thumb-row {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.thumb-img {
+  border: 2px solid transparent;
+  transition: border-color 0.2s;
+  cursor: pointer;
+}
+.thumb-img.active { border-color: var(--magenta); }
+.thumb-img:hover  { border-color: var(--soft-violet); }
+
+.buy-actions {
+  display: flex;
+  gap: 1rem;
+  margin: 1.5rem 0 1rem;
+}
+
+.trust-chips-row {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--deep-rose);
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1.5px solid rgba(176,80,112,0.1);
+}
+
+@media (max-width: 768px) {
+  .product-detail-layout { grid-template-columns: 1fr; gap: 2rem; }
+  .product-images-col { position: static; }
+  .buy-actions { flex-direction: column; }
+}

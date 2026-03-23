@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Store Locator — HSW 5G Embroidery Machines</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .locator-layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 0;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow-hover);
+      border: 1.5px solid rgba(176,80,112,0.12);
+      min-height: 600px;
+    }
+    /* Sidebar */
+    .store-sidebar {
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-header {
+      background: var(--grad-accent);
+      color: var(--white);
+      padding: 1.1rem 1.5rem;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.5px;
+    }
+    .sidebar-search {
+      padding: 1rem 1rem 0.5rem;
+      border-bottom: 1px solid rgba(176,80,112,0.1);
+    }
+    .sidebar-search input {
+      font-size: 0.85rem;
+      padding: 0.65rem 1rem;
+      border-radius: 10px;
+    }
+    .country-group { border-bottom: 1px solid rgba(176,80,112,0.08); }
+    .country-header {
+      padding: 0.9rem 1.5rem;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--dark-gray);
+      background: var(--warm-gray);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.2s;
+    }
+    .country-header:hover { background: var(--lavender); }
+    .country-header.active { background: var(--lavender); color: var(--violet); }
+    .store-list { display: none; }
+    .store-list.open { display: block; }
+    .store-item {
+      padding: 0.9rem 1.5rem;
+      border-bottom: 1px solid rgba(176,80,112,0.06);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .store-item:hover, .store-item.active { background: rgba(242,196,206,0.2); }
+    .store-item h4 { font-size: 0.88rem; font-weight: 600; color: var(--charcoal); margin-bottom: 0.2rem; }
+    .store-item p  { font-size: 0.78rem; color: var(--mid-gray); line-height: 1.5; }
+    .store-item .store-phone { font-size: 0.78rem; color: var(--deep-rose); font-weight: 500; margin-top: 0.3rem; }
+    /* Map area */
+    .map-area { position: relative; background: #e8e0e8; }
+    .map-iframe { width: 100%; height: 100%; min-height: 600px; border: none; display: block; }
+    /* Locate popup */
+    .locate-popup {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--white);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      width: 320px;
+      z-index: 10;
+    }
+    .locate-popup h4 {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--magenta);
+      margin-bottom: 1rem;
+    }
+    .locate-popup .close-popup {
+      position: absolute;
+      top: 0.75rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--mid-gray);
+    }
+    .locate-row { display: flex; gap: 0.5rem; }
+    .locate-row input { flex: 1; font-size: 0.85rem; }
+    .locate-row button { background: var(--grad-accent); color: white; border: none; padding: 0 1rem; border-radius: 10px; font-weight: 600; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
+    /* Store cards below map */
+    .store-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .store-card {
+      background: var(--white);
+      border-radius: 18px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-card);
+      border: 1.5px solid rgba(176,80,112,0.08);
+      transition: all 0.3s;
+    }
+    .store-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+    .store-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; }
+    .store-card h4 { font-size: 1rem; color: var(--charcoal); }
+    .store-tag { font-size: 0.68rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; background: var(--lavender); color: var(--violet); padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
+    .store-card p { font-size: 0.82rem; color: #5A4E55; line-height: 1.6; }
+    .store-card .store-contact { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .store-card .store-contact a { font-size: 0.78rem; color: var(--deep-rose); font-weight: 500; background: rgba(176,80,112,0.07); padding: 4px 10px; border-radius: 8px; }
+    @media (max-width: 768px) {
+      .locator-layout { grid-template-columns: 1fr; }
+      .store-sidebar { order: 2; }
+      .map-area { min-height: 350px; order: 1; }
+      .map-iframe { min-height: 350px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a><span>›</span> Store Locator</div>
+      <h1>Store Locator</h1>
+      <p>Find your nearest HSW authorized dealer — across India and UAE.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="container">
+
+      <!-- Main Locator -->
+      <div class="locator-layout" data-reveal>
+
+        <!-- Sidebar -->
+        <div class="store-sidebar">
+          <div class="sidebar-header">🏪 Stores (20)</div>
+          <div class="sidebar-search">
+            <input type="text" placeholder="Search city or store…" oninput="filterStores(this.value)">
+          </div>
+
+          <!-- India -->
+          <div class="country-group">
+            <div class="country-header active" onclick="toggleCountry(this)">
+              🇮🇳 India <span>▾</span>
+            </div>
+            <div class="store-list open" id="india-stores">
+              <div class="store-item active" onclick="focusStore(21.2497, 72.8675)">
+                <h4>HSW International (HQ)</h4>
+                <p>Plot A1-A2, Ichhapore Textile, Sayan Textile Park, Surat</p>
+                <p class="store-phone">📞 +91 9898235259</p>
+              </div>
+              <div class="store-item" onclick="focusStore(23.0225, 72.5714)">
+                <h4>Gobind Ram Brothers</h4>
+                <p>Ahmedabad, Gujarat</p>
+                <p class="store-phone">📞 +91 XXXXX XXXXX</p>
+              </div>
+              <div class="store-item" onclick="focusStore(17.3850, 78.4867)">
+                <h4>Sunitha Equipments</h4>
+                <p>Hyderabad, Telangana</p>
+                <p class="store-phone">📞 +91 XXXXX XXXXX</p>
+              </div>
+              <div class="store-item" onclick="focusStore(18.5204, 73.8567)">
+                <h4>MSM Sewing Machines</h4>
+                <p>Pune, Maharashtra</p>
+                <p class="store-phone">📞 +91 XXXXX XXXXX</p>
+              </div>
+              <div class="store-item" onclick="focusStore(28.7041, 77.1025)">
+                <h4>Galaxy Solutions</h4>
+                <p>Delhi NCR</p>
+                <p class="store-phone">📞 +91 XXXXX XXXXX</p>
+              </div>
+              <div class="store-item" onclick="focusStore(13.0827, 80.2707)">
+                <h4>HSW Authorized Dealer</h4>
+                <p>Chennai, Tamil Nadu</p>
+                <p class="store-phone">📞 +91 XXXXX XXXXX</p>
+              </div>
+              <div class="store-item" onclick="focusStore(22.5726, 88.3639)">
+                <h4>HSW Authorized Dealer</h4>
+                <p>Kolkata, West Bengal</p>
+                <p class="store-phone">📞 +91 XXXXX XXXXX</p>
+              </div>
+              <div class="store-item" onclick="focusStore(12.9716, 77.5946)">
+                <h4>HSW Authorized Dealer</h4>
+                <p>Bengaluru, Karnataka</p>
+                <p class="store-phone">📞 +91 XXXXX XXXXX</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- UAE -->
+          <div class="country-group">
+            <div class="country-header" onclick="toggleCountry(this)">
+              🇦🇪 United Arab Emirates <span>▾</span>
+            </div>
+            <div class="store-list" id="uae-stores">
+              <div class="store-item" onclick="focusStore(25.2048, 55.2708)">
+                <h4>HSW Dubai Office</h4>
+                <p>Dubai, United Arab Emirates</p>
+                <p class="store-phone">📞 +971507309783</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Map -->
+        <div class="map-area">
+          <iframe
+            class="map-iframe"
+            id="mainMap"
+            src="https://maps.google.com/maps?q=HSW+International+Private+Limited+Surat+Gujarat&output=embed&z=13"
+            allowfullscreen loading="lazy"
+            title="HSW Store Locations">
+          </iframe>
+
+          <!-- Locate Popup -->
+          <div class="locate-popup" id="locatePopup">
+            <button class="close-popup" onclick="document.getElementById('locatePopup').style.display='none'">✕</button>
+            <h4>📍 Locate Your Geoposition</h4>
+            <div class="locate-row">
+              <input type="text" id="addressInput" placeholder="Your Address">
+              <button onclick="locateAddress()">Locate</button>
+            </div>
+            <p style="font-size:0.75rem;color:var(--mid-gray);margin-top:0.75rem;">Enter your city or address to find the nearest HSW dealer.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Store Cards Grid -->
+      <div class="section-header" style="margin-top:5rem;" data-reveal>
+        <span class="section-label">All Locations</span>
+        <h2>Our Store Network</h2>
+        <div class="divider"></div>
+      </div>
+
+      <div class="store-cards-grid">
+
+        <div class="store-card" data-reveal>
+          <div class="store-card-top">
+            <h4>HSW International HQ</h4>
+            <span class="store-tag">Head Office</span>
+          </div>
+          <p>Plot No. A1-A2, Ichhapore Textile, Beside Sayan Textile Park, Adajan-Hazira Road, Ichhapore, Surat 394510, Gujarat</p>
+          <div class="store-contact">
+            <a href="tel:+919898235259">📞 9898235259</a>
+            <a href="tel:+917240040023">📞 7240040023</a>
+            <a href="mailto:inquiry@hswindia.com">✉️ Email</a>
+          </div>
+        </div>
+
+        <div class="store-card" data-reveal>
+          <div class="store-card-top">
+            <h4>Gobind Ram Brothers</h4>
+            <span class="store-tag">Authorized Dealer</span>
+          </div>
+          <p>Ahmedabad, Gujarat, India</p>
+          <div class="store-contact">
+            <a href="tel:+91XXXXXXXXXX">📞 Contact</a>
+          </div>
+        </div>
+
+        <div class="store-card" data-reveal>
+          <div class="store-card-top">
+            <h4>Sunitha Equipments</h4>
+            <span class="store-tag">Authorized Dealer</span>
+          </div>
+          <p>Hyderabad, Telangana, India</p>
+          <div class="store-contact">
+            <a href="tel:+91XXXXXXXXXX">📞 Contact</a>
+          </div>
+        </div>
+
+        <div class="store-card" data-reveal>
+          <div class="store-card-top">
+            <h4>MSM Sewing Machines</h4>
+            <span class="store-tag">Authorized Dealer</span>
+          </div>
+          <p>Pune, Maharashtra, India</p>
+          <div class="store-contact">
+            <a href="tel:+91XXXXXXXXXX">📞 Contact</a>
+          </div>
+        </div>
+
+        <div class="store-card" data-reveal>
+          <div class="store-card-top">
+            <h4>Galaxy Solutions</h4>
+            <span class="store-tag">Authorized Dealer</span>
+          </div>
+          <p>Delhi NCR, India</p>
+          <div class="store-contact">
+            <a href="tel:+91XXXXXXXXXX">📞 Contact</a>
+          </div>
+        </div>
+
+        <div class="store-card" data-reveal>
+          <div class="store-card-top">
+            <h4>HSW Dubai Office</h4>
+            <span class="store-tag">🇦🇪 UAE</span>
+          </div>
+          <p>Dubai, United Arab Emirates</p>
+          <div class="store-contact">
+            <a href="tel:+971507309783">📞 +971507309783</a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Become Dealer CTA -->
+      <div style="margin-top:4rem;background:var(--grad-soft);border-radius:24px;padding:3rem;text-align:center;" data-reveal>
+        <h3 style="margin-bottom:0.75rem;">Don't See a Store Near You?</h3>
+        <p style="margin-bottom:1.5rem;">Become an authorized HSW dealer in your area and be the first to serve your region.</p>
+        <a href="dealer.html" class="btn-primary">Become a Dealer</a>
+      </div>
+
+    </div>
+  </section>
+
+  <script src="js/components.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    function toggleCountry(header) {
+      const list = header.nextElementSibling;
+      const isOpen = list.classList.contains('open');
+      document.querySelectorAll('.store-list').forEach(l => l.classList.remove('open'));
+      document.querySelectorAll('.country-header').forEach(h => h.classList.remove('active'));
+      if (!isOpen) { list.classList.add('open'); header.classList.add('active'); }
+    }
+    function focusStore(lat, lng) {
+      document.querySelectorAll('.store-item').forEach(i => i.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+      document.getElementById('mainMap').src =
+        `https://maps.google.com/maps?q=${lat},${lng}&output=embed&z=15`;
+    }
+    function locateAddress() {
+      const addr = document.getElementById('addressInput').value.trim();
+      if (!addr) return;
+      document.getElementById('mainMap').src =
+        `https://maps.google.com/maps?q=${encodeURIComponent(addr)}&output=embed&z=12`;
+      document.getElementById('locatePopup').style.display = 'none';
+    }
+    function filterStores(query) {
+      query = query.toLowerCase();
+      document.querySelectorAll('.store-item').forEach(item => {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(query) ? 'block' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>
